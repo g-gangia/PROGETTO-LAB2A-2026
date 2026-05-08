@@ -1,20 +1,17 @@
-LIB_DIR = ./MapReduce
-LIB_OUT = $(LIB_DIR)/bin/map_reduce.a
-APP_DIR = ./Example/bin
-APP_OUT = $(APP_DIR)/example
+LIB_DIR := ./MapReduce
+APP_DIR := ./Example
 
-# The "all" rule depends on the executable
-all: $(APP_OUT)
+LIB_CPY_DIR := $(APP_DIR)/lib/MapReduce
 
-# Rule 1: How to build the executable
-# It depends on the actual library file being present
-$(APP_OUT): $(LIB_OUT)
+.PHONY: all
+all: $(LIB_CPY_DIR)
+	$(MAKE) -C $(LIB_DIR)
+	cp -r $(LIB_DIR)/bin     $(LIB_CPY_DIR)/
+	cp -r $(LIB_DIR)/include $(LIB_CPY_DIR)/
 	$(MAKE) -C $(APP_DIR)
 
-# Rule 2: How to build the library
-# This calls the sub-Makefile in the lib directory
-$(LIB_OUT):
-	$(MAKE) -C $(LIB_DIR)
+$(LIB_CPY_DIR):
+	mkdir -p $@
 
 clean:
 	$(MAKE) -C $(LIB_DIR) clean

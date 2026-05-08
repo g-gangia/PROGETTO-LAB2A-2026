@@ -3,32 +3,66 @@
 SRC_DIR := src
 OBJ_DIR := obj
 BIN_DIR := bin
+INCLUDE_DIR := include
 
-LIB_DIR := ../MapReduce
-LIB_BIN_DIR := $(LIB_DIR)/bin
-LIB_INCLUDE_DIR := $(LIB_DIR)/include
-LIB := $(LIB_BIN_DIR)/map_reduce.a
+OBJ_DBG_DIR := $(OBJ_DIR)/debug
+OBJ_RLS_DIR := $(OBJ_DIR)/release
 
-EXE := $(BIN_DIR)/example
+BIN_DBG_DIR := $(BIN_DIR)/debug
+BIN_RLS_DIR := $(BIN_DIR)/release
+
+OUT_NAME := example
+OUT_DBG := $(BIN_DBG_DIR)/$(OUT_NAME)_debug
+OUT_RLS := $(BIN_RLS_DIR)/$(OUT_NAME)_release
+
+LIB_DIR := lib
+
+MAP_REDUCE_DIR         := $(LIB_DIR)/MapReduce
+MAP_REDUCE_BIN_DIR     := $(MAP_REDUCE_DIR)/bin
+MAP_REDUCE_INCLUDE_DIR := $(MAP_REDUCE_DIR)/include
+
+MAP_REDUCE_DBG_DIR := $(MAP_REDUCE_BIN_DIR)/debug
+MAP_REDUCE_RLS_DIR := $(MAP_REDUCE_BIN_DIR)/release
+
+MAP_REDUCE_NAME := map_reduce
+MAP_REDUCE_DBG := $(MAP_REDUCE_NAME)_debug.a
+MAP_REDUCE_RLS := $(MAP_REDUCE_NAME)_release.a
+
 SRC := $(wildcard $(SRC_DIR)/*.c)
+OBJ_DBG := $(SRC:$(SRC_DIR)/%.c=$(OBJ_DBG_DIR)/%.o)
+OBJ_RLS := $(SRC:$(SRC_DIR)/%.c=$(OBJ_RLS_DIR)/%.o)
 
-OBJ := $(SRC:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
-
-CPPFLAGS := -I$(LIB_INCLUDE_DIR) -Iinclude -MMD -MP # -I is a preprocessor flag, not a compiler flag
+# -I is a preprocessor flag, not a compiler flag
+CPPFLAGS := -I$(INCLUDE_DIR) -I$(MAP_REDUCE_INCLUDE_DIR) -MMD -MP 
 CFLAGS   := -Wall -pedantic    # some warnings about bad code
-LDFLAGS  := -Llib              # -L is a linker flag
-LDLIBS   := -lm $(LIB)         # Left empty if no libs are needed
+LDFLAGS  :=                 # -L is a linker flag
+LDLIBS   :=                 # Left empty if no libs are needed
+
+CFLAGS_DBG := -g  $(CFLAGS)
+CFLAGS_RLS := -O3 $(CFLAGS)
+
+LDFLAGS_DBG := $(LDFLAGS) -L$(MAP_REDUCE_DBG_DIR)
+LDFLAGS_RLS := $(LDFLAGS) -L$(MAP_REDUCE_RLS_DIR)
+
+LDLIBS_DBG := $(LDLIBS) -l:$(MAP_REDUCE_DBG)
+LDLIBS_RLS := $(LDLIBS) -l:$(MAP_REDUCE_RLS)
 
 .PHONY: all
-all: $(EXE)
+all: $(OUT_DBG) | $(OUT_RLS) 
 
-$(EXE): $(OBJ) | $(BIN_DIR)
-	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
+$(OUT_DBG): $(OBJ_DBG) | $(BIN_DBG_DIR)
+	$(CC) $(LDFLAGS_DBG) $^ $(LDLIBS_DBG) -o $@
 
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+$(OUT_RLS): $(OBJ_RLS) | $(BIN_RLS_DIR)
+	$(CC) $(LDFLAGS_RLS) $^ $(LDLIBS_RLS) -o $@
 
-$(BIN_DIR) $(OBJ_DIR):
+$(OBJ_DBG_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DBG_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS_DBG) -c $< -o $@
+
+$(OBJ_RLS_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_RLS_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS_RLS) -c $< -o $@
+
+$(BIN_DBG_DIR) $(BIN_RLS_DIR) $(OBJ_DBG_DIR) $(OBJ_RLS_DIR):
 	mkdir -p $@
 
 .PHONY: clean

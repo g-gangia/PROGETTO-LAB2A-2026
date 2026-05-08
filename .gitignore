@@ -53,3 +53,6 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# duplicated lib files in example
+Example/lib
